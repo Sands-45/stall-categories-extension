@@ -1,0 +1,17 @@
+{
+  "$schema": "https://extensions.stallpos.com/schema/v1/schema.json",
+  "id": "categories",
+  "name": "Categories",
+  "description": "Extension for browsing product categories",
+  "keywords": ["categories", "catalog", "products"],
+  "icon": "/assets/icon.png",
+  "version": "0.0.1",
+  "authors": ["Stall"],
+  "repo": "https://github.com/stall/categories",
+  "homepage": "https://github.com/stallpos/categories",
+  "entrypoint": {
+    "id": "categories",
+    "type": "lookup"
+  },
+  "offline_ready": true
+}
