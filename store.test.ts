@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, mock, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync, statSync } from "fs";
 import { join } from "path";
 import type {
@@ -7,8 +7,37 @@ import type {
   StallExtension,
   StallExtensionConfig,
 } from "@use-stall/types";
-import { app, config, ui, utils } from "./src/index";
 import { getDefaultBuildOptions } from "./stall.build";
+
+const writer = {
+  get: async () => undefined,
+  create: async (row: unknown) => row,
+  update: async () => ({}),
+  delete: async () => {},
+};
+
+mock.module("@use-stall/host", () => ({
+  db: {},
+  useLiveQuery: () => undefined,
+  offline_id: () => "",
+  extension: () => ({ id: "", scopes: [] }),
+  customers: writer,
+  orders: writer,
+  payments: writer,
+  fulfillments: writer,
+  register: { active: async () => null, record: async () => ({}) },
+  reports: { orders: async () => ({}), payments: async () => ({}) },
+  session: {
+    user: () => null,
+    location: () => null,
+    device: () => null,
+    currency: () => "",
+    rates: () => ({}),
+  },
+  can: async () => false,
+}));
+
+const { app, config, ui, utils } = await import("./src/index");
 
 const extension_app: StallExtension = app;
 const extension_config = config as StallExtensionConfig;

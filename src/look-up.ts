@@ -35,16 +35,6 @@ export const LOOK_UP: ExtensionLookupGroup[] = [
     },
     actions: [
       {
-        id: "create-category",
-        label: "Create Category",
-        close_on_complete: true,
-        reopen_on_return: true,
-        always_show: true,
-        run: ({ helpers }) => {
-          helpers.navigate("/extensions/categories/manage-category");
-        },
-      },
-      {
         id: "view-category",
         label: "View Category",
         close_on_complete: true,
@@ -64,16 +54,6 @@ export const LOOK_UP: ExtensionLookupGroup[] = [
           helpers.navigate(
             `${to_page_path("/extensions/categories/view-category", item)}&tab=products`,
           );
-        },
-      },
-      {
-        id: "edit-category",
-        label: "Edit Category",
-        close_on_complete: true,
-        reopen_on_return: true,
-        run: ({ item, helpers }) => {
-          if (!item?.id) return;
-          helpers.navigate(`/extensions/categories/manage-category?id=${item.id}`);
         },
       },
     ],

@@ -1,14 +1,21 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { useLiveQuery } from "dexie-react-hooks";
-import { local_db } from "@use-stall/core";
-import type { RuntimeProps, UnifiedCategoryType, UnifiedProductType } from "@use-stall/types";
+import { db, session, useLiveQuery } from "@use-stall/host";
+import type {
+  RuntimeProps,
+  UnifiedCategoryType,
+  UnifiedInventoryItemType,
+  UnifiedProductType,
+  UnifiedVariantsType,
+} from "@use-stall/types";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   capitalize_words,
   format_currency,
   safe_to_number,
+  product_price,
   safe_to_string,
+  sum_stock,
   to_string_array,
 } from "./utils";
 
@@ -38,13 +45,13 @@ const ViewCategoryPage = ({ base_currency }: RuntimeProps) => {
   }, [tab_query]);
 
   const category = useLiveQuery(
-    () => local_db.categories.get(category_id as never),
+    () => db.categories.get(category_id),
     [category_id],
   ) as UnifiedCategoryType | undefined;
 
   const linked_products = useLiveQuery(
     async () => {
-      const products = (await local_db.products.toArray()) as UnifiedProductType[];
+      const products = (await db.products.toArray()) as UnifiedProductType[];
       return products.filter((product) =>
         to_string_array(product.categories).includes(category_id),
       );
@@ -52,6 +59,29 @@ const ViewCategoryPage = ({ base_currency }: RuntimeProps) => {
     [category_id],
     [],
   ) as UnifiedProductType[];
+
+  const product_ids = linked_products.map((product) => product.id);
+
+  const variants = useLiveQuery(
+    () => {
+      if (!product_ids.length) return Promise.resolve([]);
+      return db.variants.where("product_id").anyOf(product_ids).toArray();
+    },
+    [product_ids.join(",")],
+    [],
+  ) as UnifiedVariantsType[];
+
+  const levels = useLiveQuery(
+    () => {
+      if (!product_ids.length) return Promise.resolve([]);
+      return db.inventory_levels.where("product_id").anyOf(product_ids).toArray();
+    },
+    [product_ids.join(",")],
+    [],
+  ) as UnifiedInventoryItemType[];
+
+  const location = session.location()?.id ?? "";
+  const currency = session.currency() || base_currency || "USD";
 
   if (!category_id) {
     return (
@@ -185,8 +215,11 @@ const ViewCategoryPage = ({ base_currency }: RuntimeProps) => {
                         <p className="font-semibold break-words">{product.title}</p>
                         <p className="text-xs text-muted-foreground">
                           {format_currency(
-                            product.price,
-                            product.price_currency || base_currency || "USD",
+                            product_price(
+                              variants.filter((variant) => variant.product_id === product.id),
+                              location,
+                            )?.price,
+                            currency,
                           )}
                         </p>
                       </div>
@@ -195,7 +228,7 @@ const ViewCategoryPage = ({ base_currency }: RuntimeProps) => {
                         <span>Brand: {safe_to_string(product.brand)}</span>
                         <span>Type: {capitalize_words(product.type)}</span>
                         <span>Status: {capitalize_words(product.status)}</span>
-                        <span>In Stock: {safe_to_number(product.in_stock)}</span>
+                        <span>In Stock: {sum_stock(levels.filter((level) => level.product_id === product.id))}</span>
                       </div>
 
                       <div className="mt-3">
