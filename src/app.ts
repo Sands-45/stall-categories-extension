@@ -6,12 +6,11 @@ const app: StallExtension = {
     {
       index: false,
       id: "view-category",
-      title: "View Category",
-      description: "View category details and linked products",
       ui: "view_category",
     },
   ],
   lookup: LOOK_UP,
+  handlers: {},
 };
 
 export default app;

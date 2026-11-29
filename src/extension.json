@@ -1,18 +1,26 @@
 {
-  "$schema": "https://extensions.stallpos.com/schema/v2/schema.json",
   "id": "categories",
   "name": "Categories",
   "description": "Extension for browsing product categories",
-  "keywords": ["categories", "catalog", "products"],
+  "keywords": [
+    "categories",
+    "catalog",
+    "products"
+  ],
   "icon": "/assets/icon.png",
-  "version": "0.0.2",
-  "authors": ["Stall"],
-  "repo": "https://github.com/stall/categories",
-  "homepage": "https://github.com/stallpos/categories",
+  "version": "0.0.3",
+  "authors": [
+    "Stall"
+  ],
   "entrypoint": {
     "id": "categories",
     "type": "lookup"
   },
-  "scopes": ["categories", "products", "variants", "inventory"],
-  "offline_ready": true
+  "scopes": [
+    "categories",
+    "products",
+    "variants",
+    "inventory"
+  ],
+  "widgets": []
 }
