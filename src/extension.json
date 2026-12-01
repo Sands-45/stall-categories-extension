@@ -8,7 +8,8 @@
     "products"
   ],
   "icon": "/assets/icon.png",
-  "version": "0.0.4",
+  "color": "#E63946",
+  "version": "0.0.5",
   "authors": [
     "Stall"
   ],
