@@ -24,7 +24,7 @@ This extension provides category lookup, category details, and category create/u
 ## Commands
 ```bash
 bun install
-bun run test
 bun run dev
+bun run check
 bun run build
 ```
